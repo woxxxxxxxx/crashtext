@@ -1,0 +1,30 @@
+const icons = {
+  github: 'M12 2.7 15 9l7 .9-5.2 4.9 1.4 7-6.2-3.4-6.2 3.4 1.4-7L2 9.9 9 9Z',
+  languages:'M3 5h12m-6-3v3M5 9c1 3 4 6 8 8M13 5c-1 6-5 11-10 13m10 3 4.5-12L22 21m-7.5-4h6',
+  code:'m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+  upRight:'M6 18 18 6M6 6h12v12',
+  link:'M9.7 14.3 14.3 9.7M9 8l3-3a5 5 0 0 1 7 7l-3 3M8 9l-3 3a5 5 0 0 0 7 7l3-3',
+  width:'M2 4v16m20-16v16M5 12h14M9 8l-4 4 4 4m6-8 4 4-4 4',
+  reset:'M4 11a8 8 0 1 1 2.1 6M4 5v6h6',
+  type:'M4 8V5h16v3M12 5v14m-4 0h8',
+  chevron:'m6 9 6 6 6-6',
+  left:'M21 12H3m7-7-7 7 7 7',
+  right:'M3 12h18m-7-7 7 7-7 7',
+  wrench:'M15 3a6 6 0 0 0-6 8l-6 6a3 3 0 0 0 4 4l6-6a6 6 0 0 0 8-6l-4 3-4-4 3-5Z',
+  copy:'M10 8h10a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+  spark:'M9 4q.8 8.2 8 9-7.2.8-8 9-.8-8.2-8-9 7.2-.8 8-9Zm10-3q.3 4 4 5-3.7 1-4 5-.3-4-4-5 3.7-1 4-5Z',
+  grid:'M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z',
+  play:'m6 3 14 9-14 9Z',
+  download:'M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5',
+  upload:'M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5',
+  close:'m5 5 14 14M19 5 5 19',
+  warn:'M10.2 4a2 2 0 0 1 3.6 0l8 14a2 2 0 0 1-1.8 3H4a2 2 0 0 1-1.8-3ZM12 9v4m0 4h.01',
+  ok:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM7 12l3.5 3.5L17 9',
+  ticket:'M2 9V5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6Zm13-3v2m0 3v2m0 3v2',
+  checkout:'M4 8h16l1 13H3Zm4 1V6a4 4 0 0 1 8 0v3',
+  file:'M5 2h9l5 5v15H5Zm8 1v6h5M8 13h8m-8 4h6',
+  payout:'M3 19v-7m6 7V5m6 14V9m6 10V3',
+};
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
+}

@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "CrashText",
+  "version": "1.0.0",
+  "description": "Pick a text element, stress it with real-world text, and remeasure a temporary CSS fix on the current page.",
+  "permissions": ["activeTab", "scripting"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "CrashText · Toggle the test panel" },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

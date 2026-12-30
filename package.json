@@ -1,0 +1,57 @@
+{
+  "name": "crashtext",
+  "version": "1.0.0",
+  "description": "Stress-test your UI with real-world text and remeasure CSS fixes in a browser.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://woxxxxxxxx.github.io/crashtext/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/woxxxxxxxx/crashtext.git"
+  },
+  "bugs": "https://github.com/woxxxxxxxx/crashtext/issues",
+  "bin": {
+    "crashtext": "bin/crashtext.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/engine.d.mts",
+      "default": "./src/engine.mjs"
+    },
+    "./playwright": {
+      "types": "./src/playwright.d.mts",
+      "default": "./src/playwright.mjs"
+    }
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "skills/crashtext",
+    "README.zh-CN.md"
+  ],
+  "keywords": [
+    "css",
+    "i18n",
+    "testing",
+    "layout",
+    "playwright",
+    "accessibility",
+    "frontend",
+    "internationalization",
+    "agent-skills"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "demo": "node bin/crashtext.mjs --demo",
+    "check": "npm run build && npm test"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  },
+  "types": "./src/engine.d.mts"
+}

@@ -1,0 +1,28 @@
+name: Layout detection problem
+description: Share a missed issue, false alarm or incorrect CSS trial with a minimal example.
+title: "[Layout] "
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data. Remove personal information, tokens, private URLs and sensitive screenshots.
+  - type: textarea
+    id: repro
+    attributes:
+      label: Small HTML and CSS example
+      description: Include the element, its relevant ancestors and the selector.
+      render: html
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, CrashText version, viewport and scenario
+      placeholder: Chromium, 1.0.0, 360px, name
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect and what happened?
+    validations:
+      required: true

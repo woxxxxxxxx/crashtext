@@ -1,0 +1,4 @@
+interface:
+  display_name: "CrashText"
+  short_description: "Reproduce layout failures from real-world text"
+  default_prompt: "Use $crashtext to stress-test this page and verify a CSS fix at the failing width."

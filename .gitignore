@@ -1,0 +1,7 @@
+node_modules/
+build/
+crashtext-report/
+coverage/
+.DS_Store
+*.tgz
+.env*

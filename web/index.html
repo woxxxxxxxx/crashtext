@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{hash}}'; style-src 'unsafe-inline'; frame-src 'self' about:; font-src data:; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="description" content="Find the text that breaks your UI. Stress-test HTML with long names, Arabic, email, 200% text and more. Try CSS fixes in a real browser.">
+  <meta name="theme-color" content="#f8f8f4">
+  <meta property="og:title" content="CrashText — Find the text that breaks your UI">
+  <meta property="og:description" content="Try 12 real-world text stress tests and remeasure a CSS fix right in your browser. Open source. Works offline.">
+  <meta property="og:image" content="https://woxxxxxxxx.github.io/crashtext/social.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml;base64,{{icon}}">
+  <title>CrashText — Find the text that breaks your UI</title>
+  <style>{{css}}</style>
+</head>
+<body>
+  <a class="skip" href="#bench" data-t="skip">Skip to test</a>
+  <header class="site-head"><div class="wrap head-row">
+    <a class="wordmark" href="./" id="brand" aria-label="CrashText">{{logo}}CrashText</a>
+    <nav><a href="#install" class="how" data-t="how">Use on your site</a>
+      <button type="button" class="lang" id="lang" title="Switch language"><i data-icon="languages"></i><span>中文</span></button>
+      <a class="btn github" href="https://github.com/woxxxxxxxx/crashtext" target="_blank" rel="noopener noreferrer"><i data-icon="github"></i><span data-t="star">Star on GitHub</span></a>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><div>
+      <h1 id="headline">Find the text that <span>breaks</span> your UI.</h1>
+      <p data-t="lead">Catch clipped text, try a CSS fix and measure the difference.</p>
+    </div>
+    <button class="btn yellow" id="import"><i data-icon="code"></i><span data-t="import">Test your HTML</span><i data-icon="upRight"></i></button>
+    </div>
+    <noscript>Enable JavaScript to measure the layout. All tests run in this browser.</noscript>
+    <section class="bench" id="bench" aria-label="Playground">
+      <div class="board">
+        <div class="tools"><div class="examples" id="examples"></div>
+          <button class="icon-text subtle" id="share"><i data-icon="link"></i><span data-t="share">Share</span></button>
+        </div>
+        <div class="mobile-tabs"><button id="show-left"></button><button id="show-right"></button></div>
+        <div id="stage" class="stage">
+          <div class="compare" id="compare">
+            <section class="view" id="left">
+              <header class="view-head"><span class="lamp"></span><span class="view-title"></span><span class="view-metric"></span></header>
+              <div class="frame-wrap"><iframe id="frame0" title="Before test" sandbox="allow-same-origin" tabindex="-1"></iframe></div>
+            </section>
+            <section class="view" id="right">
+              <header class="view-head"><span class="lamp"></span><span class="view-title"></span><span class="view-metric"></span></header>
+              <div class="frame-wrap"><iframe id="frame1" title="After test" sandbox="allow-same-origin" tabindex="-1"></iframe></div>
+            </section>
+          </div>
+          <div id="empty" role="alert" hidden><strong data-t="empty">No testable text</strong><p id="empty-detail"></p><button id="retry" class="btn" data-t="edit">Edit HTML</button></div>
+        </div>
+        <div class="width-bar"><i data-icon="width"></i><label for="width" data-t="width">Width</label>
+          <input id="width" min="280" max="600" value="360" step="1" type="range"><output id="pixels" for="width">360 px</output>
+          <button id="reset" class="icon" aria-label="Reset width" title="Reset width"><i data-icon="reset"></i></button>
+          <span class="scale" id="scale"></span>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="controls">
+          <label for="scenario" class="control-title" data-t="case">Text scenario</label>
+          <div class="select-wrap"><i data-icon="type"></i><select id="scenario"></select><i data-icon="chevron"></i></div>
+          <label for="custom" class="control-title" data-t="value">Test text</label>
+          <textarea id="custom" maxlength="2000" rows="2" autocomplete="off" spellcheck="false" dir="auto"></textarea>
+          <div class="switcher"><button class="subtle" id="prev"><i data-icon="left"></i><span data-t="previous">Previous</span></button><button class="subtle" id="next"><span data-t="next">Next case</span><i data-icon="right"></i></button></div>
+        </div>
+        <div class="result">
+          <div id="diagnosis" aria-live="polite" aria-atomic="true"></div>
+          <div id="solution" hidden><pre id="css"></pre></div>
+          <div class="actions">
+            <button id="repair" class="btn yellow"><i data-icon="wrench"></i><span data-t="repair">Try CSS fix</span></button>
+            <button id="copy-css" class="btn dark" hidden><i data-icon="copy"></i><span data-t="copyCss">Copy CSS</span></button>
+            <button id="undo" class="btn" hidden><i data-icon="reset"></i><span data-t="undo">Undo</span></button>
+          </div>
+          <button id="prompt" class="subtle prompt"><i data-icon="spark"></i><span data-t="prompt">Copy for AI agent</span></button>
+        </div>
+      </aside>
+    </section>
+    <section class="batch">
+      <div class="batch-top"><div class="batch-title"><i data-icon="grid"></i><h2 data-t="batch">All 12 stress tests</h2><span id="tally" aria-live="polite"></span></div>
+        <button id="scan" class="btn"><i data-icon="play"></i><span data-t="scan">Run all</span></button></div>
+      <div id="matrix" hidden></div>
+      <div id="batch-end" hidden><span data-t="batchNote">Select any result to replay it before a fix.</span><button class="subtle" id="export"><i data-icon="download"></i><span data-t="save">Save JSON</span></button></div>
+    </section>
+    <section class="install" id="install">
+      <div class="install-copy"><span class="kicker" data-t="toolkit">DEVELOPER TOOLS</span>
+        <h2 data-t="own">Test your own UI</h2>
+        <p data-t="ownLead">Try a local page, check your staging site or hand a failing case to a coding agent.</p>
+        <a class="subtle" id="docs" href="https://github.com/woxxxxxxxx/crashtext#readme" target="_blank" rel="noopener noreferrer"><span data-t="docs">Read the docs</span><i data-icon="upRight"></i></a>
+      </div>
+      <div class="install-options">
+        <div class="install-nav" id="install-nav"><button data-tool="cli">CLI</button><button data-tool="ext" data-t="chrome">Chrome extension</button><button data-tool="skill" data-t="skill">Agent skill</button><button data-tool="offline" data-t="offline">Offline</button></div>
+        <p id="instructions"></p>
+        <div id="command"><code></code><button class="icon" id="copy-command" aria-label="Copy command"><i data-icon="copy"></i></button></div>
+        <a id="download" class="btn" hidden><i data-icon="download"></i><span></span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap site-foot"><div><b>CrashText</b> · v1.0.0 · MIT</div><span data-t="privacy">Local tests. No tracking. No API key.</span>
+    <a href="https://github.com/woxxxxxxxx/crashtext/issues" rel="noreferrer" target="_blank" data-t="issue">Report an issue</a></footer>
+  <dialog id="html-dialog">
+    <div class="dialog-head"><h2 data-t="import">Test your HTML</h2><button class="icon" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <p data-t="importInfo">Paste static HTML with inline CSS. Scripts, links and external resources are disabled. Your source stays in this tab.</p>
+    <div class="file-bar"><button id="file" class="subtle"><i data-icon="upload"></i><span data-t="open">Open file</span></button><input id="picker" type="file" accept=".html,.htm,text/html" hidden><button class="subtle" id="load-example" data-t="sample">Load example</button></div>
+    <textarea id="markup" spellcheck="false" aria-label="HTML" maxlength="300000" placeholder="<style>…</style>&#10;<div class=&quot;title&quot;>Alex Morgan</div>"></textarea>
+    <label class="control-title" for="target" data-t="selector">CSS selector (optional)</label>
+    <input id="target" autocomplete="off" type="text" placeholder=".title" maxlength="250">
+    <p class="hint" data-t="targetHint">Checks up to 30 visible text elements. Add data-crashtext to choose specific fields.</p>
+    <div class="dialog-end"><span id="html-error" role="alert"></span><button class="btn yellow" id="use"><span data-t="run">Run test</span><i data-icon="right"></i></button></div>
+  </dialog>
+  <dialog id="copy-dialog"><div class="dialog-head"><h2 data-t="manual">Copy manually</h2><button class="icon" id="copy-close" aria-label="Close"><i data-icon="close"></i></button></div><textarea readonly id="copy-fallback" aria-label="Text to copy"></textarea></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script>{{script}}</script>
+</body>
+</html>

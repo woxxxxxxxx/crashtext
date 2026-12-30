@@ -1,0 +1,16 @@
+name: Suggest a text scenario
+description: Propose a layout case the current samples miss.
+title: "[Scenario] "
+body:
+  - type: input
+    id: sample
+    attributes:
+      label: Synthetic example string or typography setting
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Where does it break, and what would count as a good result?
+    validations:
+      required: true
