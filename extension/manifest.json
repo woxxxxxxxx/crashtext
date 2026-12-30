@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CrashText",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pick a text element, stress it with real-world text, and remeasure a temporary CSS fix on the current page.",
   "permissions": ["activeTab", "scripting"],
   "background": { "service_worker": "worker.js" },

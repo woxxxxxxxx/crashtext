@@ -1,16 +1,22 @@
 # CrashText
 
-**Find the text that breaks your UI.** Swap in long names, unbroken IDs, Arabic or 200% type. See which element overflows, try a CSS patch and measure the same layout again.
+**Find the text that breaks your UI.** Try 12 text scenarios at 5 widths. See what gets cut off, then test one CSS patch against all 60 combinations.
 
 [**Open the playground ↗**](https://woxxxxxxxx.github.io/crashtext/?lang=en) · [Chrome extension](https://github.com/woxxxxxxxx/crashtext/releases/latest/download/crashtext-extension.zip) · [Offline HTML](https://github.com/woxxxxxxxx/crashtext/releases/latest/download/crashtext.html) · [简体中文](README.zh-CN.md)
 
 [![CrashText replaces a name on a boarding pass, highlights clipping and tests a two-rule CSS patch. The file card and checkout use the same workflow.](media/demo.gif)](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=en)
 
-**Try it in 20 seconds.** [Open the boarding pass](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=en), click **Try CSS fix**, then **Test this CSS on all 12**. A name can wrap at a space. An email address might still get cut off.
+## Can one patch fix all 60?
 
-![A real comparison at 360 CSS pixels. The same CSS reduced failing cases from nine to four. Email, ID, URL and enlarged text still need attention.](media/matrix.png)
+[Open the boarding pass](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=en) and click **Try CSS fix**. The passenger's name wraps, but a long URL can still break the layout.
 
-In this Chromium run, two declarations fixed five of nine failing cases. Your font metrics may differ. Select any result to reproduce it, or [start with the long email](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=email&w=360&lang=en) and compare the CSS.
+1. Click **Test CSS at 5 widths**. In our Chromium run, that first fix took the failure count from **33 to 18**.
+2. Click **Find a shared fix**. CrashText also tried breaking long strings and letting the line height scale. The same four declarations cleared all 33 measured failures in this example.
+3. Select any cell to inspect it. **Copy Markdown** for a pull request or **Save PNG** to share the table. Both omit your HTML, selectors and custom text.
+
+[![Boarding pass in Chromium. All 60 combinations remeasured with the same CSS, from 33 failures to zero.](media/matrix.png)](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=en&fix=1&scan=5&solve=1#results)
+
+[Run these 60 tests in your browser ↗](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=en&fix=1&scan=5&solve=1#results) · Results depend on your fonts and browser. Some layouts need manual fixes. Unresolved cases stay visible.
 
 ## Test your UI
 
@@ -29,13 +35,13 @@ The playground runs in your browser, including [as a single offline file](https:
 Use **Node.js 20+** with Chrome or Edge installed. No running app? Try the included ticket first.
 
 ```sh
-npx -y github:woxxxxxxxx/crashtext#v1.0.0 --demo --widths 360 --scenarios name,email
+npx -y github:woxxxxxxxx/crashtext#v1.1.0 --demo --widths 360 --scenarios name,email
 ```
 
 Run a targeted check against your own component. Replace the URL and selector with yours.
 
 ```sh
-npx -y github:woxxxxxxxx/crashtext#v1.0.0 http://localhost:3000 \
+npx -y github:woxxxxxxxx/crashtext#v1.1.0 http://localhost:3000 \
   --selector '.profile-name' --widths 320,390,768 \
   --scenarios all --out layout-results --check
 ```
@@ -49,7 +55,7 @@ Open `layout-results/index.html` or read `report.json`. Use a new output directo
 ## Playwright
 
 ```sh
-npm install -D github:woxxxxxxxx/crashtext#v1.0.0
+npm install -D github:woxxxxxxxx/crashtext#v1.1.0
 ```
 
 ```js

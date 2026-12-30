@@ -13,7 +13,7 @@ Start with the affected component in its real state, using the project's existin
 Prefer a locally installed `crashtext` or `node bin/crashtext.mjs` in the tool's own checkout. With Node.js 20+ and Chrome or Edge, a pinned GitHub release can run without installing the tool into the project.
 
 ```sh
-npx -y github:woxxxxxxxx/crashtext#v1.0.0 http://localhost:3000 \
+npx -y github:woxxxxxxxx/crashtext#v1.1.0 http://localhost:3000 \
   --selector '.passenger' --widths 320,360,768 \
   --scenarios original,name,email,arabic,large --json
 ```

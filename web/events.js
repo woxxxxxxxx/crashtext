@@ -34,7 +34,7 @@ function install(id) {
   tool = id;
   for (const button of by('install-nav').children) setPressed(button, button.dataset.tool === id);
   const command = id === 'cli'
-    ? 'npx -y github:woxxxxxxxx/crashtext http://localhost:3000 --widths 360,768'
+    ? 'npx -y github:woxxxxxxxx/crashtext#v1.1.0 http://localhost:3000 --widths 360,768'
     : id === 'skill' ? 'npx skills add woxxxxxxxx/crashtext --skill crashtext' : '';
   show('command', !!command);
   show('download', !command);
@@ -65,7 +65,9 @@ async function init() {
   for (const el of document.querySelectorAll('[data-t]')) en[el.dataset.t] = el.textContent;
   for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
   for (const c of catalog) en[c.id] = c.label;
-  contexts = await Promise.all([initFrame(by('frame0')),initFrame(by('frame1'))]);
+  const [left,right,extra] = await Promise.all(['frame0','frame1','scan-frame'].map(id => initFrame(by(id))));
+  contexts = [left,right];
+  scanner = extra;
   translate();
   by('lang').onclick = () => { cn = !cn; translate(); };
   by('brand').onclick = e => {
@@ -97,11 +99,22 @@ async function init() {
     state.repaired = true; state.mobileLeft = false; batch = null; render(); displayBatch();
     (report?.repair?.css ? by('copy-css') : by('undo')).focus({preventScroll:true});
   };
-  by('undo').onclick = () => { state.repaired = false; state.mobileLeft = false; batch = null; render(); displayBatch(); by('repair').focus({preventScroll:true}); };
+  by('undo').onclick = () => {
+    state.repaired = false; state.mobileLeft = false;
+    if (!state.shared) batch = null;
+    render();
+    displayBatch();
+    (by('repair').hidden ? by('scenario') : by('repair')).focus({preventScroll:true});
+  };
   by('copy-css').onclick = () => copy(report.repair.css);
   by('share').onclick = () => copy(shareURL(),t('linkCopied'));
   by('prompt').onclick = () => copy(agentPrompt());
   by('scan').onclick = scan;
+  by('scan-many').onclick = scanMany;
+  by('find-css').onclick = findShared;
+  by('copy-shared').onclick = () => { if (batch?.shared) copy(batch.trialCSS); };
+  by('save-card').onclick = saveCard;
+  by('copy-md').onclick = () => { if (batch) copy(asMarkdown(batch)); };
   by('export').onclick = exportBatch;
   by('show-left').onclick = () => mobileView(true);
   by('show-right').onclick = () => mobileView(false);
@@ -129,9 +142,24 @@ async function init() {
   by('use').onclick = tryImport;
   for (const button of by('install-nav').children) button.onclick = () => install(button.dataset.tool);
   by('copy-command').onclick = () => copy(by('command').querySelector('code').textContent);
-  new ResizeObserver(layout).observe(by('stage'));
+  let stageWidth = -1;
+  new ResizeObserver(([entry]) => {
+    // Our layout pass writes heights. Only react to changes in available width.
+    if (stageWidth !== entry.contentRect.width) {
+      stageWidth = entry.contentRect.width;
+      requestAnimationFrame(layout);
+    }
+  }).observe(by('stage'));
   await Promise.all(contexts.map(c => c.doc.fonts.ready));
   render();
   document.body.dataset.ready = 'true';
+  if (params.get('scan') === '5') await scanMany();
+  if (params.get('scan') === '1') scan();
+  if (params.get('solve') === '1' && batch && batch.example !== 'source') await findShared();
+  if (batch?.shared && params.has('view')) {
+    const run = batch.data.find(r => r.width === Number(params.get('vw')) && r.scenario === params.get('view'));
+    if (run) replay(run);
+  }
+  if (batch && location.hash === '#results') by('results').scrollIntoView({block:'start'});
 }
 init().catch(e => { console.error(e); notify(t('error')); });

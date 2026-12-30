@@ -1,16 +1,22 @@
 # CrashText
 
-**你的界面，能放得下真实用户的名字吗？** 把短姓名换成长姓名、德语按钮、阿拉伯语或 200% 字号，直接看哪里被截断、差多少像素，再让浏览器试一段 CSS，实测能不能放下。
+**你的界面，能放得下真实用户的名字吗？** 用 12 种文字场景、5 个宽度找出被截断的文字，再让浏览器用同一段 CSS 复测全部 60 种组合。
 
 [**打开中文体验页 ↗**](https://woxxxxxxxx.github.io/crashtext/?lang=zh) · [浏览器扩展](https://github.com/woxxxxxxxx/crashtext/releases/latest/download/crashtext-extension.zip) · [离线单文件](https://github.com/woxxxxxxxx/crashtext/releases/latest/download/crashtext.html) · [English](README.md)
 
 [![实测长姓名、邮箱和结账按钮，再用 CSS 复测效果](media/demo.gif)](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=zh)
 
-**20 秒试一次。** 打开[这张登机牌](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=zh)，点击「试用 CSS 修复」，再点「用这段 CSS 复测全部场景」。姓名可以在空格处换行，连续编号可能还会超出容器。
+## 一段 CSS，能同时管住 60 种情况吗？
 
-![360 像素实测，同一段 CSS 让溢出场景从 9 个减少到 4 个](media/matrix.png)
+打开[这张登机牌](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=zh)，点击「试用 CSS 修复」。姓名可以在空格处换行，长网址却可能依然放不下。
 
-这是 Chromium 在 360 像素宽度下的一次结果。两条 CSS 解决了 5 个场景，邮箱、连续编号、长网址和大字号仍有问题。字体与操作系统会影响像素值。[切换到长邮箱](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=email&w=360&lang=zh)，就能看到建议的 CSS 有何不同。
+1. 点击「用 CSS 测 5 个宽度」。在这次 Chromium 实测里，第一段 CSS 让 60 种组合里的溢出项从 **33 个降到 18 个**。
+2. 点击「寻找通用修复」。工具又试了长字符串断行和自适应行高。四条 CSS 声明一起用，登机牌样例的 33 项溢出全部消除。
+3. 点击表格中的任意结果，查看对应宽度的修复前后对比。可复制 Markdown 贴进 GitHub，或保存 PNG。两种摘要都会省略自定义文字、选择器和 HTML 源码。
+
+[![Chromium 实测，逐项验证登机牌的 60 种组合，溢出从 33 项降到 0 项](media/matrix.zh-CN.png)](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=zh&fix=1&scan=5&solve=1#results)
+
+[直接在你的浏览器复测这 60 种组合 ↗](https://woxxxxxxxx.github.io/crashtext/?example=ticket&case=name&w=360&lang=zh&fix=1&scan=5&solve=1#results)。字体和浏览器会影响结果。复杂布局可能仍需手动调整，表格会保留尚未解决的问题。
 
 ## 怎么测试自己的页面？
 
@@ -29,13 +35,13 @@
 需要 Node.js 20+ 和本机 Chrome 或 Edge。先用内置登机牌试跑。
 
 ```sh
-npx -y github:woxxxxxxxx/crashtext#v1.0.0 --demo --widths 360 --scenarios name,email
+npx -y github:woxxxxxxxx/crashtext#v1.1.0 --demo --widths 360 --scenarios name,email
 ```
 
 测试自己的页面时，把下面的地址和选择器换成实际值。
 
 ```sh
-npx -y github:woxxxxxxxx/crashtext#v1.0.0 http://localhost:3000 \
+npx -y github:woxxxxxxxx/crashtext#v1.1.0 http://localhost:3000 \
   --selector '.profile-name' --widths 320,390,768 \
   --scenarios all --out layout-results --check
 ```
@@ -49,7 +55,7 @@ npx -y github:woxxxxxxxx/crashtext#v1.0.0 http://localhost:3000 \
 ## 在 Playwright 里复用
 
 ```sh
-npm install -D github:woxxxxxxxx/crashtext#v1.0.0
+npm install -D github:woxxxxxxxx/crashtext#v1.1.0
 ```
 
 ```js

@@ -17,6 +17,8 @@ export interface Finding {
   axis: 'x' | 'y' | 'none';
   px: number;
   review: boolean;
+  /** Per-kind pixel maxima if the same element has multiple issues. */
+  extents?: Partial<Record<Finding['kind'], number>>;
 }
 
 export interface Snapshot {
@@ -52,6 +54,7 @@ export interface Session {
   repair(options?: { budget?: number }): Repair;
   reset(): void;
   verify(): true;
+  worsens(previous: Finding | undefined, current: Finding): boolean;
 }
 
 export function createCrashText(doc?: Document): Session;

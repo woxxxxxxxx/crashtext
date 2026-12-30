@@ -161,11 +161,14 @@ export function createCrashText(doc = document) {
     }
     let child;
     let worst = null;
+    const extents = {};
     let checkX = true;
     let checkY = true;
     function record(box, kind, axis, amount, review = false) {
       const px = Math.ceil(amount - 0.01);
-      if (px <= threshold || (worst && worst.px >= px)) return;
+      if (px <= threshold) return;
+      extents[kind] = Math.max(extents[kind] || 0, px);
+      if (worst && worst.px >= px) return;
       worst = { selector, boundary: selectorFor(box) || selector, kind, axis, px, review };
     }
     for (let box = el; box && box !== doc.documentElement; box = box.parentElement) {
@@ -202,7 +205,18 @@ export function createCrashText(doc = document) {
       if (!checkX && !checkY) break;
       child = box;
     }
+    // Keep secondary failures. Clearing the wider horizontal clip can
+    // expose a vertical clip that was already there before a CSS trial.
+    if (worst && Object.keys(extents).length > 1) worst.extents = extents;
     return worst;
+  }
+
+  function worsens(previous, current) {
+    if (!previous) return true;
+    const before = previous.extents || { [previous.kind]: previous.px };
+    const now = current.extents || { [current.kind]: current.px };
+    return Object.entries(now).some(([kind,px]) =>
+      !Object.hasOwn(before,kind) || px > before[kind] + threshold);
   }
 
   function snapshot(targets) {
@@ -213,10 +227,7 @@ export function createCrashText(doc = document) {
 
   function diff(original, current) {
     const prior = new Map(original.findings.map(f => [f.selector, f]));
-    const findings = current.findings.filter(f => {
-      const was = prior.get(f.selector);
-      return !was || was.kind !== f.kind || f.px > was.px + threshold;
-    });
+    const findings = current.findings.filter(f => worsens(prior.get(f.selector), f));
     return { findings, pageOverflow: current.pageOverflow,
       pageDelta: Math.max(0, current.pageOverflow - original.pageOverflow) };
   }
@@ -261,6 +272,9 @@ export function createCrashText(doc = document) {
     };
     add(el, 'overflow-wrap', 'anywhere');
     add(el, 'white-space', 'normal');
+    if (issue.kind === 'clip-y' || issue.extents?.['clip-y']) {
+      add(el, 'line-height', 'normal');
+    }
     for (let box = el, level = 0; box && box !== doc.body && level < 6; box = box.parentElement, level++) {
       const st = styles(box);
       const parent = box.parentElement;
@@ -307,7 +321,7 @@ export function createCrashText(doc = document) {
     function holds(now, previous) {
       if (now.pageOverflow > previous.pageOverflow + threshold) return false;
       return now.findings.every(f => previous.findings.some(old =>
-        f.selector === old.selector && f.kind === old.kind && f.px <= old.px + threshold));
+        f.selector === old.selector && !worsens(old, f)));
     }
     try {
       for (const f of result.stressed.findings) {
@@ -355,5 +369,5 @@ export function createCrashText(doc = document) {
     return true;
   }
 
-  return { cases, selectorFor, run, repair, reset, verify };
+  return { cases, selectorFor, run, repair, reset, verify, worsens };
 }

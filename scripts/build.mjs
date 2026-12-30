@@ -15,7 +15,7 @@ for (const [name, file, weights] of [['DM Sans','dm-sans','100 1000'],['Space Gr
   licenses.push(await read('web/fonts/' + file + '-OFL.txt'));
 }
 const core = (await read('src/engine.mjs')).replace('export function createCrashText','function createCrashText');
-const blocks = await Promise.all(['icons','samples','i18n','preview','app','events'].map(n=>read('web/'+n+'.js')));
+const blocks = await Promise.all(['icons','samples','i18n','preview','app','batch','shared','card','events'].map(n=>read('web/'+n+'.js')));
 const js = ["(() => {", "'use strict';",core,'const fontCSS = ' + JSON.stringify(fonts.join('')) + ';', ...blocks,'})();']
   .join('\n').replace(/<\/script/gi,'<\\/script').replace(/\r\n/g,'\n');
 const logo = await read('web/logo.svg');

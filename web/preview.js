@@ -39,7 +39,9 @@ function initFrame(frame) {
   });
 }
 
-function populate(ctx) {
+function populate(ctx, width = state.width) {
+  ctx.trial?.remove();
+  ctx.trial = null;
   ctx.marks.textContent = '';
   ctx.session.reset();
   const markup = state.example === 'source' ? state.source : examples[state.example].html;
@@ -55,7 +57,7 @@ function populate(ctx) {
     ctx.from = state.example;
     ctx.content = markup;
   }
-  ctx.frame.style.width = state.width + 'px';
+  ctx.frame.style.width = width + 'px';
   ctx.frame.style.height = state.example === 'source' ? '390px' : '1px';
   ctx.frame.contentWindow.scrollTo(0, 0);
 }
@@ -116,7 +118,15 @@ function compare() {
   populate(b);
   const left = a.session.run(options(state.repaired ? state.scenario : 'original'));
   report = b.session.run(options(state.scenario));
-  if (state.repaired && stateOf(report.stressed) === 'bad') b.session.repair();
+  if (state.shared && batch?.shared) {
+    b.session.reset();
+    b.trial = b.doc.createElement('style');
+    b.trial.textContent = batch.trialCSS;
+    b.doc.head.append(b.trial);
+    const after = b.session.run(options(state.scenario)).stressed;
+    report.repair = { shared:true, css:batch.trialCSS, after,
+      cleared:Math.max(0,report.stressed.findings.length - after.findings.length) };
+  } else if (state.repaired && stateOf(report.stressed) === 'bad') b.session.repair();
   else state.repaired = false;
   const right = report.repair?.after || report.stressed;
   const labels = state.repaired ? [t('stressed'),t('patched')] : [t('original'),t('stressed')];

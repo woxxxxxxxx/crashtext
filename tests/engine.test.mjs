@@ -165,3 +165,27 @@ test('reports escape selectors and omit custom text and source text', async () =
   assert.doesNotMatch(html,/<img src="invalid">/);
   assert.match(html,/&lt;img/);
 });
+
+test('a remaining vertical clip is not new when CSS clears the wider horizontal clip', async () => {
+  await page.setContent(card('font:32px/18px Arial;width:50px;height:18px;overflow:hidden;white-space:nowrap','Long Name'));
+  const both = await testPage(page, {scenario:'original',repair:false});
+  const before = both.stressed.findings[0];
+  assert.ok(before.extents['clip-x'] > before.extents['clip-y']);
+  assert.ok(before.extents['clip-y'] > 2);
+  await page.addStyleTag({content:'.title{width:320px}'});
+  const after = (await testPage(page,{scenario:'original',repair:false})).stressed.findings[0];
+  const engine = createCrashText(null);
+  assert.equal(after.kind,'clip-y');
+  assert.equal(engine.worsens(before,after),false);
+  assert.equal(engine.worsens(after,before),true);
+  assert.equal(engine.worsens(before,{...after,px:after.px+3}),true);
+});
+
+test('when enlarged text is clipped vertically, a trial can grow its line box without shrinking the type',async () => {
+  await page.setContent(card('height:20px;overflow:hidden;white-space:nowrap'));
+  const result = await testPage(page,{scenario:'large'});
+  assert.ok(hasFailure(result));
+  assert.equal(result.repair.after.findings.length,0);
+  assert.match(result.repair.css,/line-height: normal/);
+  assert.doesNotMatch(result.repair.css,/font-size|overflow: hidden/);
+});

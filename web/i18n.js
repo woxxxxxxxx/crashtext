@@ -1,10 +1,11 @@
 const zh = {
   skip:'跳到测试区', how:'使用方法', star:'去 GitHub 点星', import:'测试自己的 HTML',
   headline:'找出让界面<span>挤不下</span>的文字。',
-  lead:'试试长姓名、多语言和大字号，看看哪里被截断，再实测 CSS 修复效果。',
+  lead:'用 12 种文字场景测 5 个宽度，看看哪里被截断，再验证同一段 CSS。',
   width:'宽度', case:'测试场景', value:'测试文字', previous:'上一个', next:'下一个场景',
   share:'分享', empty:'无法测试此内容', edit:'编辑 HTML',
   repair:'试用 CSS 修复', copyCss:'复制 CSS', undo:'撤销', prompt:'复制给编程助手',
+  findCss:'寻找通用修复', scanMany:'测 5 个宽度', manyPatch:'用 CSS 测 5 个宽度', copyMd:'复制 Markdown', savePng:'保存 PNG',
   batch:'全部 12 个场景', scan:'全部测试', batchNote:'点击结果即可查看修复前的场景。', save:'保存 JSON',
   toolkit:'开发工具', own:'测试自己的界面', ownLead:'用命令行检查本地网页，或用浏览器扩展测试已经打开的页面。也可以把复现步骤交给编程助手。',
   docs:'阅读中文文档', chrome:'浏览器扩展', skill:'编程助手', offline:'离线版',
@@ -27,7 +28,7 @@ const zh = {
 };
 const en = {
   headline:'Find the text that <span>breaks</span> your UI.', ticket:'Boarding pass', checkout:'Checkout', file:'File card', payout:'Payout',
-  source:'My HTML', original:'Original', stressed:'Stress test', patched:'CSS trial',
+  manyPatch:'Test CSS at 5 widths', source:'My HTML', original:'Original', stressed:'Stress test', patched:'CSS trial',
   fits:'Fits',review:'Review',reset:'Reset width', close:'Close',copyCommand:'Copy command', copied:'Copied', linkCopied:'Example link copied',
   typeText:'Enter your test text', badText:'Enter some text to test.', badHTML:'Paste your HTML or choose a file.',
   tooBig:'Use up to 300,000 characters of HTML.', badTarget:'Check your selector and make sure the HTML contains visible text.',

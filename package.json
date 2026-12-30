@@ -1,6 +1,6 @@
 {
   "name": "crashtext",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Stress-test your UI with real-world text and remeasure CSS fixes in a browser.",
   "license": "MIT",
   "type": "module",

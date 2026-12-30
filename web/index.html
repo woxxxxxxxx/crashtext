@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{hash}}'; style-src 'unsafe-inline'; frame-src 'self' about:; font-src data:; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
-  <meta name="description" content="Find the text that breaks your UI. Stress-test HTML with long names, Arabic, email, 200% text and more. Try CSS fixes in a real browser.">
+  <meta name="description" content="Stress-test UI text at 5 widths with 12 scenarios. Catch clipping, find CSS fixes and remeasure all 60 cases in a browser. Open source and works offline.">
+  <link rel="canonical" href="https://woxxxxxxxx.github.io/crashtext/">
   <meta name="theme-color" content="#f8f8f4">
   <meta property="og:title" content="CrashText — Find the text that breaks your UI">
-  <meta property="og:description" content="Try 12 real-world text stress tests and remeasure a CSS fix right in your browser. Open source. Works offline.">
+  <meta property="og:description" content="12 text scenarios. 5 widths. One CSS patch you can check against all 60 cases. Free and open source.">
   <meta property="og:image" content="https://woxxxxxxxx.github.io/crashtext/social.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,7 +28,7 @@
   <main class="wrap">
     <div class="intro"><div>
       <h1 id="headline">Find the text that <span>breaks</span> your UI.</h1>
-      <p data-t="lead">Catch clipped text, try a CSS fix and measure the difference.</p>
+      <p data-t="lead">Try 12 text scenarios at 5 widths. Test one CSS fix against all 60.</p>
     </div>
     <button class="btn yellow" id="import"><i data-icon="code"></i><span data-t="import">Test your HTML</span><i data-icon="upRight"></i></button>
     </div>
@@ -77,11 +78,33 @@
         </div>
       </aside>
     </section>
-    <section class="batch">
+    <section class="batch" id="results">
       <div class="batch-top"><div class="batch-title"><i data-icon="grid"></i><h2 data-t="batch">All 12 stress tests</h2><span id="tally" aria-live="polite"></span></div>
-        <button id="scan" class="btn"><i data-icon="play"></i><span data-t="scan">Run all</span></button></div>
+        <div class="batch-actions">
+          <button id="scan" class="btn"><i data-icon="play"></i><span data-t="scan">Run all</span></button>
+          <button id="scan-many" class="btn"><i data-icon="width"></i><span data-t="scanMany">Test 5 widths</span></button>
+        </div>
+      </div>
+      <div id="progress" role="status" hidden></div>
+      <div id="shared" hidden>
+        <div>
+          <strong id="shared-title"></strong>
+          <p id="shared-hint"></p>
+        </div>
+        <pre id="shared-css" hidden></pre>
+        <button class="btn yellow" id="find-css"><i data-icon="wrench"></i><span data-t="findCss">Find a shared fix</span></button>
+        <button class="btn dark" id="copy-shared" hidden><i data-icon="copy"></i><span data-t="copyCss">Copy CSS</span></button>
+      </div>
       <div id="matrix" hidden></div>
-      <div id="batch-end" hidden><span data-t="batchNote">Select any result to replay it before a fix.</span><button class="subtle" id="export"><i data-icon="download"></i><span data-t="save">Save JSON</span></button></div>
+      <div id="batch-end" hidden>
+        <span data-t="batchNote">Select any result to replay it before a fix.</span>
+        <div class="batch-actions">
+          <button class="subtle" id="copy-md"><i data-icon="copy"></i><span data-t="copyMd">Copy Markdown</span></button>
+          <button class="subtle" id="save-card"><i data-icon="download"></i><span data-t="savePng">Save PNG</span></button>
+          <button class="subtle" id="export"><i data-icon="download"></i><span data-t="save">Save JSON</span></button>
+        </div>
+      </div>
+      <div id="batch-info" hidden></div>
     </section>
     <section class="install" id="install">
       <div class="install-copy"><span class="kicker" data-t="toolkit">DEVELOPER TOOLS</span>
@@ -97,7 +120,7 @@
       </div>
     </section>
   </main>
-  <footer class="wrap site-foot"><div><b>CrashText</b> · v1.0.0 · MIT</div><span data-t="privacy">Local tests. No tracking. No API key.</span>
+  <footer class="wrap site-foot"><div><b>CrashText</b> · v1.1.0 · MIT</div><span data-t="privacy">Local tests. No tracking. No API key.</span>
     <a href="https://github.com/woxxxxxxxx/crashtext/issues" rel="noreferrer" target="_blank" data-t="issue">Report an issue</a></footer>
   <dialog id="html-dialog">
     <div class="dialog-head"><h2 data-t="import">Test your HTML</h2><button class="icon" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
@@ -111,6 +134,7 @@
   </dialog>
   <dialog id="copy-dialog"><div class="dialog-head"><h2 data-t="manual">Copy manually</h2><button class="icon" id="copy-close" aria-label="Close"><i data-icon="close"></i></button></div><textarea readonly id="copy-fallback" aria-label="Text to copy"></textarea></dialog>
   <div id="toast" role="status" hidden></div>
+  <iframe id="scan-frame" title="Offscreen tests" aria-hidden="true" tabindex="-1" sandbox="allow-same-origin"></iframe>
   <script>{{script}}</script>
 </body>
 </html>

@@ -3,14 +3,14 @@ const params = new URLSearchParams(location.search);
 const catalog = createCrashText(null).cases.filter(c => c.id !== 'original');
 const presets = catalog.filter(c => c.id !== 'custom');
 const repo = 'https://github.com/woxxxxxxxx/crashtext';
-const release = repo + '/releases/download/v1.0.0/';
+const release = repo + '/releases/download/v1.1.0/';
 let cn = (params.get('lang') || navigator.language).toLowerCase().startsWith('zh');
 let contexts = [];
 let report, batch, statusTimer, tool = 'cli';
 const state = {
   example: Object.hasOwn(examples, params.get('example')) ? params.get('example') : 'ticket',
   scenario: '', custom: '', width: 360, source: '', selector: '',
-  repaired: params.get('fix') === '1', mobileLeft: false,
+  repaired: params.get('fix') === '1', shared: false, mobileLeft: false,
 };
 state.scenario = presets.some(p => p.id === params.get('case')) ? params.get('case') : examples[state.example].scenario;
 if (/^\d{3}$/.test(params.get('w'))) state.width = Math.max(280,Math.min(600,Number(params.get('w'))));
@@ -96,7 +96,10 @@ function diagnosis() {
   detail.className = 'detail';
   const selector = document.createElement('code');
   selector.textContent = problem?.selector || r.stressed.findings[0]?.selector || 'html';
-  if (r.repair?.cleared) {
+  if (r.repair?.shared) {
+    detail.append(local('Previewing the shared CSS from the results below. Inspect the full layout before using it.',
+      '正在预览下方测试结果中的同一段 CSS。使用前请核对完整布局。'));
+  } else if (r.repair?.cleared) {
     detail.append(local('Cleared ' + r.repair.cleared + ' of ' + r.stressed.findings.length +
       ' findings at ' + r.width + 'px. Check the new layout before using this CSS.',
       r.width + 'px 宽度下，已消除 ' + r.repair.cleared + '/' + r.stressed.findings.length + ' 处问题。请核对排版后再用这段 CSS。'));
@@ -124,16 +127,22 @@ function diagnosis() {
   show('repair', !r.repair && status === 'bad' && now.findings.some(f => !f.review));
   show('undo', !!r.repair);
   show('prompt', true);
-  by('scan').querySelector('span').textContent = patch ? local('Test this CSS on all 12','用这段 CSS 复测全部场景') : batch ? t('rerun') : t('scan');
-  show('share', location.protocol !== 'file:' && state.example !== 'source' && state.scenario !== 'custom');
+  scanLabels();
+  show('share', location.protocol !== 'file:' && state.example !== 'source' &&
+    state.scenario !== 'custom' && (!state.shared || !!replayLink(batch)));
 }
 
 function render({ clear = false, keepFocus = false } = {}) {
+  if (pendingScan) stopScan();
   if (clear) {
     batch = null;
     state.repaired = false;
     state.mobileLeft = false;
     displayBatch();
+  }
+  if (state.shared && (!batch?.shared || !state.repaired)) {
+    state.shared = false;
+    state.repaired = false;
   }
   if (!contexts.length) return;
   by('width').value = String(state.width);
@@ -146,7 +155,7 @@ function render({ clear = false, keepFocus = false } = {}) {
   try {
     compare();
     diagnosis();
-    by('scan').disabled = false;
+    by('scan').disabled = by('scan-many').disabled = false;
   } catch (error) {
     report = null;
     const needsText = state.scenario === 'custom' && !state.custom.trim();
@@ -156,7 +165,7 @@ function render({ clear = false, keepFocus = false } = {}) {
     by('empty-detail').textContent = needsText ? t('badText') : t('badTarget');
     by('diagnosis').replaceChildren();
     for (const id of ['copy-css','solution','undo','repair','prompt','share']) show(id, false);
-    by('scan').disabled = true;
+    by('scan').disabled = by('scan-many').disabled = true;
     if (!needsText) console.warn('CrashText preview:', error.message);
   }
 }
@@ -197,6 +206,12 @@ function agentPrompt() {
 }
 
 function shareURL() {
+  if (state.shared && batch?.shared) {
+    const url = new URL(replayLink(batch));
+    url.searchParams.set('view',state.scenario);
+    url.searchParams.set('vw',state.width);
+    return url.href;
+  }
   const url = new URL(location.href);
   url.search = '';
   url.hash = '';
@@ -205,90 +220,4 @@ function shareURL() {
   }
   if (state.repaired) url.searchParams.set('fix','1');
   return url.href;
-}
-function scan() {
-  const ctx = contexts[1];
-  const data = [];
-  const patch = report?.repair?.css;
-  const sheet = ctx.doc.createElement('style');
-  try {
-    populate(ctx);
-    for (const pack of presets) data.push(ctx.session.run(options(pack.id)));
-    if (patch) {
-      // Apply one unchanged patch to every scenario. A new issue in the
-      // original content counts as a regression even if stress looks better.
-      ctx.session.reset();
-      sheet.textContent = patch;
-      ctx.doc.head.append(sheet);
-      for (const run of data) {
-        const trial = ctx.session.run(options(run.scenario));
-        run.trial = { baseline:trial.baseline, stressed:trial.stressed };
-        run.regression = regressed(run, run.trial);
-      }
-    }
-    batch = { data, trialCSS:patch };
-  } catch { batch = null; notify(t('error')); }
-  finally { sheet.remove(); render(); displayBatch(); }
-}
-
-function regressed(before, after) {
-  return ['baseline','stressed'].some(stage => {
-    const a = before[stage], b = after[stage];
-    if (b.pageOverflow > a.pageOverflow + 2) return true;
-    return b.findings.some(f => !a.findings.some(old => old.selector === f.selector &&
-      old.kind === f.kind && f.px <= old.px + 2));
-  });
-}
-
-function displayBatch() {
-  show('matrix', !!batch);
-  show('batch-end', !!batch);
-  by('matrix').replaceChildren();
-  by('scan').querySelector('span').textContent = report?.repair?.css ?
-    local('Test this CSS on all 12','用这段 CSS 复测全部场景') : batch ? t('rerun') : t('scan');
-  by('tally').textContent = '';
-  if (!batch) return;
-  const {data, trialCSS} = batch;
-  const failed = data.filter(r => stateOf(r.stressed) === 'bad').length;
-  const review = data.filter(r => stateOf(r.stressed) === 'review').length;
-  by('tally').textContent = local(`${failed} failed · ${review} to review`, `${failed} 项溢出 · ${review} 项需复核`);
-  if (trialCSS) {
-    const after = data.filter(r => stateOf(r.trial.stressed) === 'bad').length;
-    const regressions = data.filter(r => r.regression).length;
-    by('tally').textContent = local('Failures ' + failed + ' → ' + after + ' · ' + regressions + ' regressions',
-      '溢出场景 ' + failed + ' → ' + after + ' · ' + regressions + ' 项退步');
-    by('batch-end').firstElementChild.textContent = local(
-      'Before → with this CSS. Select a case to replay it without the patch.',
-      '原结果 → 同一段 CSS 的实测结果。点击场景，查看应用 CSS 前的状态。');
-  } else by('batch-end').firstElementChild.textContent = t('batchNote');
-  const metric = s => stateOf(s) === 'ok' ? t('fits') : stateOf(s) === 'review' ? t('review') :
-    Math.max(s.pageDelta,...s.findings.map(f => f.px)) + 'px';
-  for (const r of data) {
-    const button = document.createElement('button');
-    const status = r.regression ? 'bad' : stateOf(r.trial?.stressed || r.stressed);
-    button.className = status;
-    button.dataset.case = r.scenario;
-    button.append(t(r.scenario));
-    const value = document.createElement('b');
-    value.textContent = r.regression ? local('Regression','退步') : r.trial ?
-      metric(r.stressed) + ' → ' + metric(r.trial.stressed) : (status === 'ok' ? '✓ ' : '') + metric(r.stressed);
-    button.append(value);
-    button.onclick = () => {
-      changeCase(r.scenario);
-      by('scenario').focus({preventScroll:true});
-      by('bench').scrollIntoView({ block:'start' });
-    };
-    by('matrix').append(button);
-  }
-}
-
-function exportBatch() {
-  if (!batch) return;
-  const data = { schema:1, runs:batch.data, trialCSS:batch.trialCSS };
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
-  link.download = 'crashtext-' + state.width + '.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  notify(t('saved'));
 }
